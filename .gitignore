@@ -1,0 +1,19 @@
+# メーカーの部品データ（再配布しない）
+Parts/
+STP_sample/
+
+# 開発の記録（公開しない）
+使い方.md
+docs/*_計画.md
+docs/*_設計.md
+docs/shoot.py
+docs/make_pdf.py
+tools/
+
+# 自動でできるファイル
+RhinoPiping.rui
+__pycache__/
+*.pyc
+*.3dmbak
+*.rhl
+wheels/
