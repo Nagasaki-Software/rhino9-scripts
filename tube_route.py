@@ -191,7 +191,7 @@ def pick_port(prompt, allow_enter):
         ids = cp.part_ids(objref.ObjectId)
         breps = cp.breps_of(ids)
         pt = objref.SelectionPoint()
-        autos = cp.detect_ports(breps, cp.min_circles_for(ids))
+        autos = cp.detect_ports(breps, cp.min_circles_for(ids), ids)
         port = None
         crv = objref.Curve()
         guessed = crv is None

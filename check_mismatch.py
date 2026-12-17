@@ -44,7 +44,7 @@ def is_weld(ids):
 def facing_port(ids, breps, port):
     """port に向かい合う相手の口。無ければ None"""
     c, n = port
-    for q in cp.detect_ports(breps, cp.min_circles_for(ids)):
+    for q in cp.detect_ports(breps, cp.min_circles_for(ids), ids):
         if cp.dot(q[1], n) < -0.99 and cp.planar_dist(c, q[0], n) < 1.0 and abs(cp.dot(q[0] - c, n)) <= FACE_GAP:
             return q
     return None

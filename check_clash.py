@@ -61,7 +61,7 @@ def port_zones(ids, breps):
     if any(rs.GetUserText(i, "分類") in cop.SKIP_KINDS for i in ids):
         return []
     out = []
-    for port in cp.detect_ports(breps, cp.min_circles_for(ids)):
+    for port in cp.detect_ports(breps, cp.min_circles_for(ids), ids):
         th = cp.thread_of(ids, port)
         sec = cp.section_diameters(breps, port)
         if not sec:

@@ -157,7 +157,7 @@ def check(doc, row):
     try:
         ids = [o.Id for o in doc.Objects]
         breps = cp.breps_of(ids)
-        ports = cp.detect_ports(breps, cp.min_circles_for(ids))
+        ports = cp.detect_ports(breps, cp.min_circles_for(ids), ids)
         threads = [cp.thread_of(ids, p) for p in ports]
         tubes = [tr.tube_port(breps, p) for p in ports]
     finally:

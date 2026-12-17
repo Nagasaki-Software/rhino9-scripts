@@ -237,7 +237,7 @@ def build(parts, jts=None):
             edges += [(a, b, k) for a, b in zip(ns, ns[1:])]
             tube_ends[k] = [(ns[0], vs[0], cp.unit(vs[1] - vs[0])), (ns[-1], vs[-1], cp.unit(vs[-2] - vs[-1]))]
             continue
-        ps = cp.detect_ports(breps, cp.min_circles_for(ids))
+        ps = cp.detect_ports(breps, cp.min_circles_for(ids), ids)
         conn = [p for p in ps if any(q[0].DistanceTo(p[0]) < SAME for q in joined.get(k, []))]
         got = fitting_center(ps) if ps else None
         if (got is None or (is_valve(ids) and len(ps) >= 3)) and 2 <= len(conn) < len(ps):

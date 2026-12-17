@@ -56,7 +56,7 @@ def joints(parts):
         # チューブ・管は口を調べず、継手の口の相手としてだけつながる（check_open_ports と同じ）
         if any(rs.GetUserText(i, "分類") in cop.SKIP_KINDS for i in ids):
             continue
-        for port in cp.detect_ports(breps, cp.min_circles_for(ids)):
+        for port in cp.detect_ports(breps, cp.min_circles_for(ids), ids):
             c = port[0]
             th = cp.thread_of(ids, port)
             sec = cp.section_diameters(breps, port)

@@ -63,7 +63,7 @@ def find_ports():
         # チューブ・管は、口につなぐ相手としてだけ使う（肉厚のあるチューブは端も口に見えるため）
         if any(rs.GetUserText(i, "分類") in SKIP_KINDS for i in ids):
             continue
-        for port in cp.detect_ports(breps, cp.min_circles_for(ids)):
+        for port in cp.detect_ports(breps, cp.min_circles_for(ids), ids):
             c = port[0]
             th = cp.thread_of(ids, port)
             sec = cp.section_diameters(breps, port)

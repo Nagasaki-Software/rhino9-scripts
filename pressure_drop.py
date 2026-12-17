@@ -148,7 +148,7 @@ def analyze(parts, path, jts, table):
         if e is None:
             e = {"kind": "none"}
             tags.append((n, NO_ID_TAG))
-        if kind not in ("管", "チューブ") and len(cp.detect_ports(breps, cp.min_circles_for(ids))) >= 3:
+        if kind not in ("管", "チューブ") and len(cp.detect_ports(breps, cp.min_circles_for(ids), ids)) >= 3:
             tags.append((n, BRANCH_TAG))
         elems.append(e)
         infos.append(info)

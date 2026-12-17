@@ -147,10 +147,46 @@ def min_circles_for(ids):
     return 2 if any(rs.GetUserText(i, "分類") == "溶接継手" for i in ids) else MIN_CIRCLES
 
 
-def detect_ports(breps, min_circles=MIN_CIRCLES):
+def expected_ports(kind):
+    """部品の情報「分類」から決まる口の数。決まらない物（溶接継手・計器など）は None"""
+    if "バルブ" in kind:
+        return 2
+    if "クロス" in kind:
+        return 4
+    if "ティー" in kind or "チーズ" in kind:
+        return 3
+    if "キャップ" in kind or "プラグ" in kind:
+        return 1
+    if kind.startswith(("チューブ継手", "ねじ込み継手")):
+        return 2
+    return None
+
+
+def trim_ports(ids, breps, ports):
+    """見つけた口が分類から決まる数より多いとき、余分を外す（キャップの頭、エルボ横の丸い座、ワンタッチ継手の横の細い穴など）。
+    ねじと読める口を先に残し、次に穴の入口（奥が中身で詰まっていない）、次に内径の太い口を残す。
+    プラグは差し込む側が頭より細いので、ねじと読める口の次は外径の細い口を残す"""
+    kind = rs.GetUserText(ids[0], "分類") or ""
+    want = expected_ports(kind)
+    if want is None or len(ports) <= want:
+        return ports
+    plug = "プラグ" in kind and "バルブ" not in kind
+
+    def score(i):
+        q = ports[i]
+        din, dout = section_diameters(breps, q) or (0.0, 0.0)
+        th = thread_of(ids, q) is not None
+        return (th, -dout) if plug else (th, is_opening(breps, q[0], q[1]), din)
+
+    keep = sorted(sorted(range(len(ports)), key=score, reverse=True)[:want])
+    return [ports[i] for i in keep]
+
+
+def detect_ports(breps, min_circles=MIN_CIRCLES, ids=None):
     """部品の口を [(中心, 外向き), ...] で返す。
     同じ軸に並ぶ丸い縁のうち、その縁が付いている物（Brep）のいちばん端にあるものを口とみなす。
-    部品全体の端で見ると、ボールバルブのハンドルのように管の向きへ長く伸びた物があるとき片側の口を落とすため"""
+    部品全体の端で見ると、ボールバルブのハンドルのように管の向きへ長く伸びた物があるとき片側の口を落とすため。
+    ids（部品の物）を渡すと、分類から決まる数より多い口を trim_ports で外す"""
     bb = Rhino.Geometry.BoundingBox.Empty
     for b in breps:
         bb = Rhino.Geometry.BoundingBox.Union(bb, b.GetBoundingBox(True))
@@ -167,7 +203,8 @@ def detect_ports(breps, min_circles=MIN_CIRCLES):
             t = dot(Vector3d(center), n)               # 軸に沿った位置
             for g in groups:
                 if abs(dot(g["n"], n)) > 0.9999 and g["p"].DistanceTo(p) < size * 0.002:
-                    g["ts"].append((t, bi))
+                    # 軸がほぼ座標軸に沿うと、ごくわずかなずれで canon の符号が縁ごとに逆になる。位置はまとまりの向きで数える
+                    g["ts"].append((dot(Vector3d(center), g["n"]), bi))
                     g["r"] = max(g["r"], c[2])
                     break
             else:
@@ -220,6 +257,8 @@ def detect_ports(breps, min_circles=MIN_CIRCLES):
             if abs(tmax - emax) <= end_tol and abs(tmin - emin) <= end_tol:
                 ports.append((g["p"] + n * tmax, n))
                 ports.append((g["p"] + n * tmin, n * -1.0))
+    if ids is not None:
+        ports = trim_ports(ids, breps, ports)
     return ports
 
 
@@ -439,7 +478,7 @@ def pick_part_port(prompt, accept_nothing=False):
         ids = part_ids(objref.ObjectId)
         breps = breps_of(ids)
         pt = objref.SelectionPoint()
-        autos = detect_ports(breps, min_circles_for(ids))
+        autos = detect_ports(breps, min_circles_for(ids), ids)
         port = None
         # 丸い縁をクリックしたときは、その縁を口にする（自動で見つけた口と同じ軸なら、その口の端）
         crv = objref.Curve()
@@ -464,7 +503,7 @@ def fitting_center(ids, port):
     """継手の中心（芯）。つないだ口の軸の上の点で返す。
     エルボ・チーズなど：口の軸どうしが交わる点。ユニオン・ニップルなど：両端の口の真ん中"""
     c, n = port
-    autos = detect_ports(breps_of(ids), min_circles_for(ids))
+    autos = detect_ports(breps_of(ids), min_circles_for(ids), ids)
     for a in autos:
         if abs(dot(a[1], n)) < 0.999:
             ok, t1, t2 = Rhino.Geometry.Intersect.Intersection.LineLine(
