@@ -6,6 +6,7 @@ STP_sample/
 使い方.md
 docs/*_計画.md
 docs/*_設計.md
+docs/*_引き継ぎ.md
 docs/shoot.py
 docs/make_pdf.py
 tools/
